@@ -1,0 +1,16 @@
+links:
+  - label: "Email"
+    value: "hello@akhil.dev"
+    url: "mailto:hello@akhil.dev"
+
+  - label: "GitHub"
+    value: "github.com/akhil"
+    url: "https://github.com/akhil"
+
+  - label: "LinkedIn"
+    value: "linkedin.com/in/akhil"
+    url: "https://linkedin.com/in/akhil"
+
+  - label: "Twitter"
+    value: "@akhil_dev"
+    url: "https://twitter.com/akhil_dev"

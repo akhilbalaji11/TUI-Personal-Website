@@ -1,0 +1,20 @@
+projects:
+  - title: "SSH TUI Personal Website"
+    description: "An SSH-accessible terminal portfolio with animated ASCII art and elegant TUI navigation."
+    url: "https://github.com/akhil/ssh-tui-website"
+    tags: ["go", "ssh", "bubbletea", "tui"]
+
+  - title: "Terminal Portfolio Generator"
+    description: "A tool that converts personal data into beautiful ASCII art portfolios served over SSH."
+    url: "https://github.com/akhil/tui-portfolio-gen"
+    tags: ["go", "cli", "ascii"]
+
+  - title: "CLI Task Manager"
+    description: "Elegant task management for the terminal with vim-like navigation and keyboard-driven workflow."
+    url: "https://github.com/akhil/task-cli"
+    tags: ["go", "cli", "productivity"]
+
+  - title: "Developer Tools Collection"
+    description: "A suite of small, focused tools to make development workflows more efficient and enjoyable."
+    url: "https://github.com/akhil/devtools"
+    tags: ["go", "shell", "automation"]
