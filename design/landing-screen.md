@@ -64,6 +64,7 @@
 - Color: Cyan accent
 - Position: Top of bio column
 - Width: Fit to column width
+- **Animated stars twinkling around the name** - Small ★ characters that appear/disappear randomly near the title to create a shimmering effect
 
 ## Navigation Specs
 
