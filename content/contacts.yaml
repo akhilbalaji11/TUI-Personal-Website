@@ -1,16 +1,16 @@
 links:
   - label: "Email"
-    value: "hello@akhil.dev"
-    url: "mailto:hello@akhil.dev"
+    value: "akhil.balaji@gmail.com"
+    url: "mailto:akhil.balaji@gmail.com"
 
   - label: "GitHub"
-    value: "github.com/akhil"
-    url: "https://github.com/akhil"
+    value: "github.com/akhilbalaji11"
+    url: "https://github.com/akhilbalaji11"
 
   - label: "LinkedIn"
-    value: "linkedin.com/in/akhil"
-    url: "https://linkedin.com/in/akhil"
+    value: "linkedin.com/in/akhilbalaji11"
+    url: "https://www.linkedin.com/in/akhilbalaji11/"
 
-  - label: "Twitter"
-    value: "@akhil_dev"
-    url: "https://twitter.com/akhil_dev"
+  - label: "Instagram"
+    value: "akhil____b"
+    url: "https://instagram.com/akhil____b"

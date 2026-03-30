@@ -4,8 +4,10 @@ import (
 	"fmt"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/wish"
 	"github.com/charmbracelet/ssh"
+	"github.com/charmbracelet/wish"
+	wishbt "github.com/charmbracelet/wish/bubbletea"
+	"github.com/muesli/termenv"
 	"ssh-tui-website/internal/content"
 	"ssh-tui-website/internal/ui"
 )
@@ -14,17 +16,17 @@ type AppState int
 
 const (
 	stateLanding AppState = iota
+	stateAbout
 	stateCreations
-	stateReflections
 	stateContacts
 )
 
 type Model struct {
-	state        AppState
-	landing      *ui.LandingModel
-	creations    *ui.SectionModel
-	reflections  *ui.SectionModel
-	contacts     *ui.SectionModel
+	state     AppState
+	landing   *ui.LandingModel
+	about     *ui.SectionModel
+	creations *ui.SectionModel
+	contacts  *ui.SectionModel
 }
 
 func (m *Model) Init() tea.Cmd {
@@ -36,76 +38,78 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		switch msg.String() {
 		case "q", "ctrl+c":
-			// Quit from any state
-			if m.state == stateLanding {
-				return m.landing.Update(msg)
-			} else {
-				return m.getCurrentModel().Update(msg)
-			}
+			return m, tea.Quit
 
 		case "enter":
-			// Navigate to section from landing
 			if m.state == stateLanding {
 				switch m.landing.GetSelected() {
-				case 0: // Creations
+				case 0:
+					m.state = stateAbout
+					return m, nil
+				case 1:
 					m.state = stateCreations
-					return m, m.creations.Init()
-				case 1: // Reflections
-					m.state = stateReflections
-					return m, m.reflections.Init()
-				case 2: // Contacts
+					return m, nil
+				case 2:
 					m.state = stateContacts
-					return m, m.contacts.Init()
+					return m, nil
 				}
 			}
 
 		case "esc", "backspace":
-			// Return to landing from section
 			if m.state != stateLanding {
 				m.state = stateLanding
-				return m, nil
+				return m, m.landing.Init()
 			}
 		}
 
 	case tea.WindowSizeMsg:
-		// Propagate to current model
-		return m.getCurrentModel().Update(msg)
+		m.landing.Update(msg)
+		m.about.Update(msg)
+		m.creations.Update(msg)
+		m.contacts.Update(msg)
+		return m, nil
 	}
 
-	// Route to current model
-	return m.getCurrentModel().Update(msg)
+	switch m.state {
+	case stateAbout:
+		model, cmd := m.about.Update(msg)
+		m.about = model.(*ui.SectionModel)
+		return m, cmd
+	case stateCreations:
+		model, cmd := m.creations.Update(msg)
+		m.creations = model.(*ui.SectionModel)
+		return m, cmd
+	case stateContacts:
+		model, cmd := m.contacts.Update(msg)
+		m.contacts = model.(*ui.SectionModel)
+		return m, cmd
+	default:
+		model, cmd := m.landing.Update(msg)
+		m.landing = model.(*ui.LandingModel)
+		return m, cmd
+	}
 }
 
 func (m *Model) View() string {
-	return m.getCurrentModel().View()
-}
-
-func (m *Model) getCurrentModel() tea.Model {
 	switch m.state {
+	case stateAbout:
+		return m.about.View()
 	case stateCreations:
-		return m.creations
-	case stateReflections:
-		return m.reflections
+		return m.creations.View()
 	case stateContacts:
-		return m.contacts
+		return m.contacts.View()
 	default:
-		return m.landing
+		return m.landing.View()
 	}
 }
 
 func NewModel() (*Model, error) {
-	// Load content
-	_, err := content.LoadProfile("")
+	profile, err := content.LoadProfile("")
 	if err != nil {
 		return nil, err
 	}
 
 	creations, err := content.LoadCreations("")
-	if err != nil {
-		return nil, err
-	}
-
-	reflections, err := content.LoadReflections("")
 	if err != nil {
 		return nil, err
 	}
@@ -116,41 +120,27 @@ func NewModel() (*Model, error) {
 	}
 
 	return &Model{
-		state:       stateLanding,
-		landing:     ui.NewLandingModel(),
-		creations:   ui.NewCreationsModel(creations),
-		reflections: ui.NewReflectionsModel(reflections),
-		contacts:    ui.NewContactsModel(contacts),
+		state:     stateLanding,
+		landing:   ui.NewLandingModel(profile),
+		about:     ui.NewAboutModel(profile),
+		creations: ui.NewCreationsModel(creations),
+		contacts:  ui.NewContactsModel(contacts),
 	}, nil
 }
 
-// BubbleTeaHandler creates a Wish middleware that serves the Bubble Tea app
-func BubbleTeaHandler() wish.Middleware {
-	return func(h ssh.Handler) ssh.Handler {
-		return func(s ssh.Session) {
-			model, err := NewModel()
-			if err != nil {
-				// Fallback error message
-				fmt.Fprintln(s, "Failed to load content:", err)
-				h(s)
-				return
-			}
-
-			// Create Bubble Tea program
-			p := tea.NewProgram(
-				model,
-				tea.WithInput(s),
-				tea.WithOutput(s),
-			)
-
-			// Run and check for errors
-			if _, err := p.Run(); err != nil {
-				fmt.Fprintln(s, "Error running app:", err)
-				h(s)
-				return
-			}
-
-			h(s)
-		}
+func teaHandler(sess ssh.Session) (tea.Model, []tea.ProgramOption) {
+	model, err := NewModel()
+	if err != nil {
+		fmt.Fprintln(sess, "Failed to load content:", err)
+		return nil, nil
 	}
+
+	pty, _, _ := sess.Pty()
+	model.landing.SetSize(pty.Window.Width, pty.Window.Height)
+
+	return model, []tea.ProgramOption{tea.WithAltScreen()}
+}
+
+func BubbleTeaHandler() wish.Middleware {
+	return wishbt.MiddlewareWithColorProfile(teaHandler, termenv.ANSI256)
 }

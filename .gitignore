@@ -13,12 +13,38 @@ ssh-tui-website
 go.work
 go.work.sum
 
-# Generated assets (will be regenerated)
-/assets/generated/*.txt
+# Go coverage
+coverage.out
+*.coverprofile
+*.prof
+
+# Keep assets/generated/*.txt in git — Docker/Coolify COPY assets/ at build; missing files break the TUI.
 
 # SSH host key (never commit this)
 host_key
 *.pem
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Raster images (source photos / exports; keep repo text-first)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.bmp
+*.ico
+
+# Local tooling / agents / browser automation
+.claude/
+.playwright/
+.playwright-cli/
 
 # IDE
 .vscode/
@@ -30,5 +56,12 @@ host_key
 .DS_Store
 Thumbs.db
 
+# Windows junk file name
+NUL
+
 # Fly.io
 .fly/
+
+# Dependencies (if added later)
+node_modules/
+vendor/

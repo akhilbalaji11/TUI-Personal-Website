@@ -3,36 +3,86 @@ package main
 import (
 	"fmt"
 	"log"
+	"net/http"
 	"os"
+	"time"
 
+	"github.com/charmbracelet/lipgloss"
+	sshpkg "github.com/charmbracelet/ssh"
 	"github.com/charmbracelet/wish"
+	"github.com/muesli/termenv"
 	"ssh-tui-website/internal/app"
+	"ssh-tui-website/internal/web"
 )
 
 func main() {
-	port := "9999"
-	if p := os.Getenv("PORT"); p != "" {
-		port = p
+	httpPort := os.Getenv("PORT")
+	if httpPort == "" {
+		httpPort = "8080"
 	}
 
-	// Load or generate SSH host key
-	hostKey, err := app.GetHostKey("")
+	sshPort := os.Getenv("SSH_PORT")
+	if sshPort == "" {
+		sshPort = "2222"
+	}
+
+	httpHandler, err := web.NewServer()
 	if err != nil {
-		log.Fatalf("Failed to load host key: %v", err)
+		log.Fatalf("failed to initialize web site: %v", err)
 	}
 
-	// Create Wish server with Bubble Tea middleware
-	s, err := wish.NewServer(
+	sshServer, err := newSSHServer(sshPort, os.Getenv("SSH_HOST_KEY_PATH"))
+	if err != nil {
+		log.Fatalf("failed to initialize SSH TUI: %v", err)
+	}
+
+	httpServer := &http.Server{
+		Addr:              ":" + httpPort,
+		Handler:           httpHandler,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	errCh := make(chan error, 2)
+
+	go func() {
+		log.Printf("Starting terminal-style web server on http://localhost:%s", httpPort)
+		if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			errCh <- fmt.Errorf("web server: %w", err)
+		}
+	}()
+
+	go func() {
+		log.Printf("Starting SSH TUI on ssh://localhost:%s", sshPort)
+		log.Printf("Connect locally with: ssh -p %s localhost", sshPort)
+		if err := sshServer.ListenAndServe(); err != nil {
+			errCh <- fmt.Errorf("ssh server: %w", err)
+		}
+	}()
+
+	if err := <-errCh; err != nil {
+		log.Fatal(err)
+	}
+}
+
+func newSSHServer(port string, keyPath string) (*sshpkg.Server, error) {
+	lipgloss.SetColorProfile(termenv.ANSI256)
+	lipgloss.SetHasDarkBackground(true)
+
+	hostKey, err := app.GetHostKey(keyPath)
+	if err != nil {
+		return nil, fmt.Errorf("load host key: %w", err)
+	}
+
+	server, err := wish.NewServer(
 		wish.WithAddress(":"+port),
 		wish.WithHostKeyPEM(hostKey),
+		wish.WithPublicKeyAuth(func(_ sshpkg.Context, _ sshpkg.PublicKey) bool { return true }),
+		wish.WithPasswordAuth(func(_ sshpkg.Context, _ string) bool { return true }),
 		wish.WithMiddleware(app.BubbleTeaHandler()),
 	)
 	if err != nil {
-		log.Fatalf("Failed to create server: %v", err)
+		return nil, err
 	}
 
-	fmt.Printf("Starting SSH TUI server on port %s\n", port)
-	if err := s.ListenAndServe(); err != nil {
-		log.Fatalf("Server error: %v", err)
-	}
+	return server, nil
 }

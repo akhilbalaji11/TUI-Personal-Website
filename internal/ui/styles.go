@@ -3,46 +3,49 @@ package ui
 import "github.com/charmbracelet/lipgloss"
 
 var (
-	// Colors
-	accentColor      = lipgloss.Color("86")  // Cyan
-	mutedColor       = lipgloss.Color("245") // Gray
-	backgroundColor  = lipgloss.Color("black")
-	starColor        = lipgloss.Color("228") // Yellow for stars
+	accentColor = lipgloss.Color("208") // Orange for stars/accents
+	greenColor  = lipgloss.Color("48")  // Bright green for the name
+	mutedColor  = lipgloss.Color("245") // Gray
 
-	// Styles
 	titleStyle = lipgloss.NewStyle().
 			Bold(true).
-			Foreground(accentColor).
-			MarginBottom(1)
+			Foreground(greenColor)
 
 	bioStyle = lipgloss.NewStyle().
-			Foreground(lipgloss.Color("white"))
+			Foreground(lipgloss.Color("252"))
 
 	navStyle = lipgloss.NewStyle().
-			Padding(0, 2)
+			Foreground(lipgloss.Color("252")).
+			PaddingRight(4)
 
 	navSelectedStyle = lipgloss.NewStyle().
-				Padding(0, 2).
-				Foreground(backgroundColor).
-				Background(accentColor).
-				Bold(true)
+				Foreground(accentColor).
+				Bold(true).
+				PaddingRight(4)
+
+	navMarkerStyle = lipgloss.NewStyle().
+			Foreground(accentColor).
+			Bold(true)
 
 	footerStyle = lipgloss.NewStyle().
-			Foreground(mutedColor).
-			MarginTop(1)
+			Foreground(mutedColor)
 
 	sectionTitleStyle = lipgloss.NewStyle().
 				Bold(true).
-				Foreground(accentColor).
+				Foreground(greenColor).
 				MarginBottom(1)
 
-	itemStyle = lipgloss.NewStyle().
-			MarginBottom(1)
-
-	itemTitleStyle = lipgloss.NewStyle().
-			Foreground(lipgloss.Color("white")).
+	// Orange subheadings (Creations project titles, Contacts platform labels)
+	subheadingStyle = lipgloss.NewStyle().
+			Foreground(accentColor).
 			Bold(true)
+
+	itemTitleStyle = subheadingStyle
 
 	itemDescStyle = lipgloss.NewStyle().
 			Foreground(mutedColor)
+
+	// About tab body (bright white, not gray)
+	aboutBodyStyle = lipgloss.NewStyle().
+			Foreground(lipgloss.Color("15"))
 )

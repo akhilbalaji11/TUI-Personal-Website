@@ -1,0 +1,41 @@
+app = "ssh-akhil-website"
+primary_region = "iad"
+
+[build]
+
+[env]
+  APP_ROOT = "/app"
+  PORT = "8080"
+  SSH_PORT = "2222"
+  SSH_HOST_KEY_PATH = "/data/host_key"
+  PUBLIC_SSH_HOST = "ssh-akhil-website.fly.dev"
+  PUBLIC_SSH_PORT = "22"
+
+[mounts]
+  source = "data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    protocol = "http"
+    timeout = "5s"
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 2222
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[services.ports]]
+    port = 22

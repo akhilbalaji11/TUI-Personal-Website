@@ -1,20 +1,25 @@
 projects:
-  - title: "SSH TUI Personal Website"
-    description: "An SSH-accessible terminal portfolio with animated ASCII art and elegant TUI navigation."
-    url: "https://github.com/akhil/ssh-tui-website"
-    tags: ["go", "ssh", "bubbletea", "tui"]
+  - title: "Grandma Guard"
+    description: "A dual-mode AI security platform with a batch vulnerability scanner and real-time inline firewall for any OpenAI-compatible LLM. Features a hybrid red teaming engine integrating NVIDIA Garak and an LLM-as-a-Judge framework, plus a fine-tuned Phi-3 model for high-speed security triage."
+    url: "https://github.com/akhilbalaji11/Grandma-Guard"
+    tags: ["python", "docker", "flask", "redis", "ai-security"]
 
-  - title: "Terminal Portfolio Generator"
-    description: "A tool that converts personal data into beautiful ASCII art portfolios served over SSH."
-    url: "https://github.com/akhil/tui-portfolio-gen"
-    tags: ["go", "cli", "ascii"]
+  - title: "Recommendle"
+    description: "An interactive AI-vs-human web game that uses prefix-based collaborative filtering with Non-negative Matrix Factorization for sequential preference learning. Built with FastAPI, React 18, and PostgreSQL, deployed via Docker Compose."
+    url: "https://github.com/akhilbalaji11/Recommendle"
+    tags: ["python", "react", "fastapi", "ml"]
 
-  - title: "CLI Task Manager"
-    description: "Elegant task management for the terminal with vim-like navigation and keyboard-driven workflow."
-    url: "https://github.com/akhil/task-cli"
-    tags: ["go", "cli", "productivity"]
+  - title: "ECG Analysis with Dual Attention Network"
+    description: "A multimodal pipeline integrating BioClinicalBERT and a CNN to align medical reports with ECG signals for heart failure risk prediction. Uses a Dual Attention Network with LLM embeddings and cosine loss."
+    url: "https://github.com/akhilbalaji11/ECG_LLM"
+    tags: ["python", "pytorch", "healthcare", "deep-learning"]
 
-  - title: "Developer Tools Collection"
-    description: "A suite of small, focused tools to make development workflows more efficient and enjoyable."
-    url: "https://github.com/akhil/devtools"
-    tags: ["go", "shell", "automation"]
+  - title: "Brainrot Detox"
+    description: "A Chrome extension to combat doomscrolling on YouTube and Reddit with real-time scroll tracking, goal-based session limits, forced break interventions, and a weekly stats dashboard."
+    url: "https://github.com/akhilbalaji11/brainrot-detox"
+    tags: ["typescript", "chrome-extension", "vite"]
+
+  - title: "Backlogd"
+    description: "A personal media backlog tracker for managing games, movies, and shows you want to experience."
+    url: "https://github.com/akhilbalaji11/Backlogd"
+    tags: ["typescript", "web"]

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{.Profile.Name}} | Terminal Portfolio</title>
+    <meta name="description" content="{{.Profile.Tagline}}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="stylesheet" href="/static/site.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="page-glow page-glow--left"></div>
+      <div class="page-glow page-glow--right"></div>
+
+      <main class="terminal-window" aria-label="Akhil Balaji terminal portfolio">
+        <header class="terminal-bar">
+          <div class="terminal-controls" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="terminal-session">
+            <span class="terminal-led"></span>
+            <span>browser transport · live</span>
+          </div>
+          <div class="terminal-host">akhil@portfolio:~</div>
+        </header>
+
+        <section class="hero-grid">
+          <article class="panel panel--portrait">
+            <div class="panel-label">
+              <span class="prompt">render portrait</span>
+              <span class="label-detail">ansi stream preserved</span>
+            </div>
+            <div class="portrait-frame">
+              <pre class="portrait-art" aria-label="ASCII portrait of Akhil">{{range .PortraitLines}}{{.}}
+{{end}}</pre>
+            </div>
+          </article>
+
+          <article class="panel panel--identity">
+            <div class="panel-label">
+              <span class="prompt">cat identity.txt</span>
+              <span class="label-detail">interactive terminal mode</span>
+            </div>
+
+            <div class="title-card">
+              <div class="starfield" aria-hidden="true" data-starfield></div>
+              <pre class="ascii-title">{{range .TitleLines}}{{.}}
+{{end}}</pre>
+            </div>
+
+            <p class="tagline">{{.Profile.Tagline}}</p>
+            <p class="summary">
+              This is the browser-native version of the same TUI portfolio: keyboard-friendly,
+              terminal-toned, and still built around the portrait, tabs, and text-first storytelling.
+            </p>
+
+            <div class="status-grid">
+              <div>
+                <span class="status-label">Transport</span>
+                <span class="status-value">HTTPS</span>
+              </div>
+              <div>
+                <span class="status-label">Terminal</span>
+                <span class="status-value">{{.SSH.Mode}}</span>
+              </div>
+              <div>
+                <span class="status-label">Style</span>
+                <span class="status-value">terminal-first</span>
+              </div>
+              <div>
+                <span class="status-label">Sections</span>
+                <span class="status-value">about · creations · contacts</span>
+              </div>
+            </div>
+
+            <p class="help-text">
+              Use <kbd>←</kbd> <kbd>→</kbd> or <kbd>h</kbd> <kbd>l</kbd> to switch sections. Use
+              <kbd>j</kbd> <kbd>k</kbd> to scroll the active pane.
+            </p>
+            <p class="access-note">
+              Terminal path:
+              <code>{{.SSH.Command}}</code>
+            </p>
+            <p class="access-note access-note--subtle">{{.SSH.NetworkHint}}</p>
+          </article>
+        </section>
+
+        <section class="workspace">
+          <nav class="tab-bar" aria-label="Portfolio sections">
+            <button class="tab is-active" data-tab-button data-command="open about" aria-controls="panel-about" aria-selected="true">
+              <span class="tab-marker">✦</span>
+              <span>About</span>
+            </button>
+            <button class="tab" data-tab-button data-command="open creations" aria-controls="panel-creations" aria-selected="false">
+              <span class="tab-marker">✦</span>
+              <span>Creations</span>
+            </button>
+            <button class="tab" data-tab-button data-command="open contacts" aria-controls="panel-contacts" aria-selected="false">
+              <span class="tab-marker">✦</span>
+              <span>Contacts</span>
+            </button>
+          </nav>
+
+          <div class="command-line" aria-live="polite">
+            <span class="prompt">akhil@portfolio:~$</span>
+            <span data-command-output>open about</span>
+          </div>
+
+          <div class="panel-stack">
+            <article class="content-panel is-active" id="panel-about" data-panel>
+              <div class="panel-shell">
+                <header class="content-header">
+                  <h2>About</h2>
+                  <p>Fresh graduate, builder, researcher, and unapologetically text-first creative.</p>
+                </header>
+
+                <div class="content-body content-body--about">
+                  {{range .Profile.Bio}}
+                  <p>{{.}}</p>
+                  {{end}}
+                </div>
+              </div>
+            </article>
+
+            <article class="content-panel" id="panel-creations" data-panel hidden>
+              <div class="panel-shell">
+                <header class="content-header">
+                  <h2>Creations</h2>
+                  <p>Projects, experiments, and systems built with a strong bias toward AI, UX, and utility.</p>
+                </header>
+
+                <div class="content-body content-body--projects">
+                  {{range .Creations.Projects}}
+                  <article class="entry-card">
+                    <header class="entry-header">
+                      <h3>{{.Title}}</h3>
+                      {{if .Tags}}
+                      <div class="tag-row">
+                        {{range .Tags}}
+                        <span class="tag">{{.}}</span>
+                        {{end}}
+                      </div>
+                      {{end}}
+                    </header>
+
+                    <p>{{.Description}}</p>
+
+                    {{if .URL}}
+                    <a class="entry-link" href="{{.URL}}" target="_blank" rel="noreferrer">
+                      View source →
+                    </a>
+                    {{end}}
+                  </article>
+                  {{end}}
+                </div>
+              </div>
+            </article>
+
+            <article class="content-panel" id="panel-contacts" data-panel hidden>
+              <div class="panel-shell">
+                <header class="content-header">
+                  <h2>Contacts</h2>
+                  <p>Open channels if you want to talk AI, security, products, football, F1, or what to build next.</p>
+                </header>
+
+                <div class="content-body content-body--contacts">
+                  {{range .Contacts.Links}}
+                  <article class="contact-row">
+                    <div>
+                      <h3>{{.Label}}</h3>
+                      <p>{{.Value}}</p>
+                    </div>
+                    {{if .URL}}
+                    <a class="entry-link" href="{{.URL}}" target="_blank" rel="noreferrer">
+                      Connect →
+                    </a>
+                    {{end}}
+                  </article>
+                  {{end}}
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/site.js" defer></script>
+  </body>
+</html>
